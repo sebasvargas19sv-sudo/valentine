@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Just one question 💘</title>
+  <style>
+    :root{
+      --bg1:#fff1f7;
+      --bg2:#ffe6ef;
+      --card:#ffffffcc;
+      --text:#2b2b2b;
+      --shadow: 0 20px 60px rgba(0,0,0,.10);
+      --radius: 24px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% 20%, var(--bg1), transparent 60%),
+                  radial-gradient(1200px 800px at 80% 80%, var(--bg2), transparent 60%),
+                  linear-gradient(135deg, #fff, #fff6fb);
+      padding:24px;
+    }
+    .card{
+      width:min(720px, 100%);
+      background:var(--card);
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(255,255,255,.6);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px 22px 22px;
+      position:relative;
+      overflow:hidden;
+    }
+    .top{
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    h1{
+      margin:0;
+      font-size:clamp(26px, 4vw, 40px);
+      letter-spacing:-0.02em;
+    }
+    .subtitle{
+      margin:8px 0 0;
+      opacity:.75;
+      line-height:1.4;
+      font-size:clamp(14px, 2vw, 16px);
+    }
+
+    .stage{
+      margin-top:18px;
+      height:240px;
+      border-radius:18px;
+      background:rgba(255,255,255,.55);
+      border:1px dashed rgba(0,0,0,.08);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      border-radius:999px;
+      font-weight:700;
+      transition: transform .18s ease, box-shadow .18s ease, left .25s ease, top .25s ease;
+      position:absolute;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      padding:14px 22px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.12);
+    }
+    .btn:active{ transform: scale(.98); }
+
+    .yes{
+      background: linear-gradient(135deg, #ff4d88, #ff6bb3);
+      color:white;
+    }
+    .no{
+      background: white;
+      color:#3a3a3a;
+      border:1px solid rgba(0,0,0,.10);
+    }
+
+    .footer{
+      margin-top:16px;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+      opacity:.75;
+      font-size:13px;
+    }
+    .pill{
+      background:rgba(255,255,255,.8);
+      border:1px solid rgba(0,0,0,.06);
+      padding:8px 12px;
+      border-radius:999px;
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+    }
+    .heart{
+      display:inline-block;
+      animation: floaty 2.6s ease-in-out infinite;
+    }
+    @keyframes floaty{
+      0%,100%{transform: translateY(0)}
+      50%{transform: translateY(-6px)}
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background: rgba(0,0,0,.35);
+      padding:22px;
+    }
+    .modal.open{ display:flex; }
+    .modalCard{
+      width:min(560px, 100%);
+      background:white;
+      border-radius:24px;
+      padding:22px;
+      box-shadow: var(--shadow);
+      text-align:center;
+    }
+    .modalCard h2{
+      margin:8px 0 6px;
+      font-size:28px;
+      letter-spacing:-0.02em;
+    }
+    .modalCard p{
+      margin:0;
+      opacity:.8;
+      line-height:1.4;
+    }
+    .modalActions{
+      margin-top:16px;
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .smallBtn{
+      position:static;
+      box-shadow:none;
+      padding:12px 16px;
+      border-radius:999px;
+      font-weight:700;
+      border:1px solid rgba(0,0,0,.10);
+      background:#fff;
+      cursor:pointer;
+    }
+    .smallBtn.primary{
+      border:0;
+      color:white;
+      background: linear-gradient(135deg, #ff4d88, #ff6bb3);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div>
+        <h1>Hey love… <span class="heart">💘</span></h1>
+        <p class="subtitle" id="question">Will you be my Valentine?</p>
+      </div>
+      <div class="pill" title="Opens fresh every time">
+        🔁 <span>Resets every time you open</span>
+      </div>
+    </div>
+
+    <div class="stage" id="stage" aria-label="Button stage">
+      <button class="btn yes" id="yesBtn">Yes</button>
+      <button class="btn no" id="noBtn">No</button>
+    </div>
+
+    <div class="footer">
+      <div class="pill">📩 Send the link to her — works on phone & laptop</div>
+      <div class="pill" id="counterPill">No clicks: <b id="noCount">0</b></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modalCard">
+      <div style="font-size:44px;">🥹💖</div>
+      <h2 id="modalTitle">YAAAAY!!!</h2>
+      <p id="modalText">I knew it 😌</p>
+      <div class="modalActions">
+        <button class="smallBtn" id="closeBtn">Close</button>
+        <button class="smallBtn primary" id="againBtn">Play again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Reset on each open: everything is pure runtime state (no localStorage).
+    const stage = document.getElementById('stage');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const question = document.getElementById('question');
+    const noCountEl = document.getElementById('noCount');
+
+    const modal = document.getElementById('modal');
+    const closeBtn = document.getElementById('closeBtn');
+    const againBtn = document.getElementById('againBtn');
+
+    const noTexts = [
+      "Are you sure?",
+      "Are you sure for real?",
+      "Babe pleaaase 🥺",
+      "Just say yes babe 😭",
+      "You better say yes 😤",
+      "Last chance 👀",
+      "Ok ok… PLEASE?",
+      "I’m not leaving 😌",
+      "Don’t do this to me 🫠",
+      "Final final chance!!!",
+      // repeat "Last chance" 10 more times (as you wanted in a previous version)
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+      "Last chance 😳",
+    ];
+
+    let noClicks = 0;
+    let yesScale = 1;
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function stageRect(){
+      return stage.getBoundingClientRect();
+    }
+
+    function placeInitial(){
+      // place both buttons nicely separated
+      const r = stageRect();
+      const pad = 18;
+
+      yesBtn.style.left = (r.width * 0.32) + "px";
+      yesBtn.style.top  = (r.height * 0.55) + "px";
+
+      noBtn.style.left  = (r.width * 0.62) + "px";
+      noBtn.style.top   = (r.height * 0.55) + "px";
+    }
+
+    function btnSize(btn){
+      // approximate rendered size
+      const rect = btn.getBoundingClientRect();
+      return { w: rect.width, h: rect.height };
+    }
+
+    function randomPositionAvoidingOverlap(){
+      const r = stageRect();
+      const pad = 16;
+
+      const yesR = yesBtn.getBoundingClientRect();
+      const noSize = btnSize(noBtn);
+
+      // Try a few random placements for "No" so it doesn't overlap with "Yes"
+      for(let i=0;i<40;i++){
+        const x = pad + Math.random() * (r.width - noSize.w - 2*pad);
+        const y = pad + Math.random() * (r.height - noSize.h - 2*pad);
+
+        // current Yes position relative to stage
+        const yesLeft = parseFloat(yesBtn.style.left || 0);
+        const yesTop  = parseFloat(yesBtn.style.top || 0);
+
+        const overlap =
+          x < yesLeft + yesR.width + 14 &&
+          x + noSize.w + 14 > yesLeft &&
+          y < yesTop + yesR.height + 14 &&
+          y + noSize.h + 14 > yesTop;
+
+        if(!overlap){
+          return { x, y };
+        }
+      }
+
+      // fallback: shove it to top-right-ish
+      return { x: r.width - noSize.w - pad, y: pad };
+    }
+
+    function updateNoText(){
+      const idx = clamp(noClicks - 1, 0, noTexts.length - 1);
+      noBtn.textContent = noTexts[idx];
+      noCountEl.textContent = String(noClicks);
+    }
+
+    function growYes(){
+      // grow Yes each time No is clicked
+      yesScale = Math.min(yesScale * 1.18, 4.2);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      yesBtn.style.boxShadow = `0 18px 40px rgba(255, 77, 136, .30)`;
+    }
+
+    function nudgeYesIntoBounds(){
+      // keep yes fully within stage after scaling
+      const r = stageRect();
+      const pad = 14;
+
+      const yesRect = yesBtn.getBoundingClientRect();
+      const stageR = r;
+
+      // yesBtn left/top are relative to stage, but rect is viewport-based.
+      // We'll clamp based on current style values and estimated size.
+      let left = parseFloat(yesBtn.style.left || 0);
+      let top  = parseFloat(yesBtn.style.top || 0);
+
+      // Estimate scaled size based on current rect (already scaled in layout).
+      const w = yesRect.width;
+      const h = yesRect.height;
+
+      left = clamp(left, pad, stageR.width - w - pad);
+      top  = clamp(top, pad, stageR.height - h - pad);
+
+      yesBtn.style.left = left + "px";
+      yesBtn.style.top  = top + "px";
+    }
+
+    function moveNo(){
+      const { x, y } = randomPositionAvoidingOverlap();
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    function openModal(){
+      modal.classList.add('open');
+    }
+    function closeModal(){
+      modal.classList.remove('open');
+    }
+    function resetGame(){
+      noClicks = 0;
+      yesScale = 1;
+      question.textContent = "Will you be my Valentine?";
+      yesBtn.textContent = "Yes";
+      noBtn.textContent = "No";
+      yesBtn.style.transform = "scale(1)";
+      yesBtn.style.boxShadow = "0 12px 26px rgba(0,0,0,.12)";
+      noCountEl.textContent = "0";
+      placeInitial();
+      closeModal();
+    }
+
+    // Events
+    noBtn.addEventListener('click', () => {
+      noClicks++;
+      updateNoText();
+      growYes();
+      // Move No away so it's harder to click & avoid overlap
+      moveNo();
+      // Ensure Yes stays in bounds after scaling
+      requestAnimationFrame(nudgeYesIntoBounds);
+    });
+
+    yesBtn.addEventListener('click', () => {
+      question.textContent = "Okay… you’re officially stuck with me 💍💖";
+      openModal();
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    againBtn.addEventListener('click', resetGame);
+
+    // Reset on load + handle resize
+    window.addEventListener('load', () => {
+      placeInitial();
+    });
+    window.addEventListener('resize', () => {
+      // keep things reasonable when rotating phone etc.
+      nudgeYesIntoBounds();
+      moveNo();
+    });
+
+    // Click outside modal to close
+    modal.addEventListener('click', (e) => {
+      if(e.target === modal) closeModal();
+    });
+
+    // ESC to close modal
+    window.addEventListener('keydown', (e) => {
+      if(e.key === "Escape") closeModal();
+    });
+  </script>
+</body>
+</html>
